@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menjadi Generasi yang Toleran</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--langit:#d9f0ff;--tinta:#143a6b;--biru:#1769c2;--kuning:#ffc93c;--hijau:#2e9e5b;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;background:var(--langit) radial-gradient(#fff 2px,transparent 3px) 0 0/34px 34px;color:var(--tinta);font-family:Nunito,system-ui,sans-serif;font-weight:600;text-align:center}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+h1{font:700 clamp(1.3rem,3.6vw,2.1rem)/1.15 Fredoka,system-ui,sans-serif}
+header p{font-size:clamp(.78rem,1.8vw,.98rem)}
+#panggung{position:relative;width:min(100%,1280px,calc((100vh - 230px)*16/9));min-width:min(100%,460px);aspect-ratio:16/9;border:5px solid #fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 0 var(--biru);background:#c98d55;touch-action:pan-y pinch-zoom}
+#panggung img,#panggung video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#panggung video{opacity:0;pointer-events:none}
+#panggung video.tampil{opacity:1}
+h2{font:700 clamp(1rem,2.6vw,1.35rem) Fredoka,system-ui,sans-serif}
+nav,.alat{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font:800 .95rem Nunito,system-ui,sans-serif;color:var(--tinta);background:#fff;border:2px solid var(--biru);border-radius:99px;padding:9px 16px;cursor:pointer;min-height:44px}
+button.panah{width:56px;height:56px;padding:0;font-size:1.7rem;background:var(--kuning);border-color:var(--tinta)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--hijau);outline-offset:3px}
+#nomor{min-width:9.5em}
+#zoom{position:fixed;inset:0;background:#0d2443;overflow:auto;z-index:5;display:none}
+#zoom img{width:max(220%,900px);max-width:1900px;display:block;margin:auto}
+#zoom button{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px}
+#app.penuh{position:fixed;inset:0;background-color:var(--langit);overflow:auto}
+#app.penuh header{display:none}
+#app.penuh #panggung{width:min(100%,calc((100vh - 170px)*16/9))}
+@media (max-height:500px){header p{display:none}#panggung,#app.penuh #panggung{min-width:0;width:min(100%,calc((100vh - 160px)*16/9))}button.panah{width:44px;height:44px}h1{font-size:1.1rem}#app{gap:6px}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<h1>Menjadi Generasi yang Toleran</h1>
+<p>Membangun Harmoni Intern dan Antarumat Beragama</p>
+<p>Pendidikan Agama Islam dan Budi Pekerti, Kelas VIII SMP</p>
+</header>
+<div id="panggung"><img id="gambar" src="gambar/halaman1.jpg" alt="Sampul depan"></div>
+<h2 id="judul" aria-live="polite">Sampul depan</h2>
+<nav>
+<button class="panah" id="kiri" aria-label="Halaman sebelumnya">&#8592;</button>
+<span id="nomor">Halaman 1 dari 5</span>
+<button class="panah" id="kanan" aria-label="Halaman berikutnya">&#8594;</button>
+</nav>
+<div class="alat">
+<button id="suara">🔊 Suara aktif</button>
+<button id="besar">🔍 Perbesar</button>
+<button id="layar">⛶ Layar penuh</button>
+</div>
+</main>
+<div id="zoom" role="dialog" aria-label="Halaman diperbesar"><img alt=""><button>✕ Tutup</button></div>
+<script>
+const judul=['Sampul depan','Memahami Makna Toleransi','Belajar Menghargai Perbedaan','Membangun Harmoni dalam Kehidupan','Sampul belakang'];
+const $=id=>document.getElementById(id);
+let hal=0,sibuk=false,bisu=false;
+judul.forEach((_,i)=>{new Image().src=`gambar/halaman${i+1}.jpg`});
+const buat=nama=>[1,2,3,4].map(i=>{const v=document.createElement('video');v.src=`video/${nama}${i}.mp4`;v.playsInline=true;v.preload='none';$('panggung').append(v);return v});
+const maju=buat('popup'),mundur=buat('balik');
+function siapkan(){[maju[hal],mundur[hal-1]].forEach(v=>{if(v&&v.preload!=='auto'){v.preload='auto';v.load()}})}
+function info(){
+ $('judul').textContent=judul[hal];$('nomor').textContent=`Halaman ${hal+1} dari 5`;
+ $('kiri').disabled=sibuk||hal===0;$('kanan').disabled=sibuk||hal===4;$('besar').disabled=sibuk;
+}
+function pindah(arah){
+ const tuju=hal+arah;if(sibuk||tuju<0||tuju>4)return;
+ const v=arah>0?maju[hal]:mundur[tuju];
+ sibuk=true;info();
+ let usai=false,jaga;
+ const selesai=()=>{
+  if(usai)return;usai=true;clearTimeout(jaga);
+  hal=tuju;const g=$('gambar');g.src=`gambar/halaman${hal+1}.jpg`;g.alt=judul[hal];
+  g.decode().catch(()=>{}).then(()=>{v.pause();v.classList.remove('tampil');v.onended=v.onerror=v.onplaying=v.ontimeupdate=null;sibuk=false;info();siapkan()});
+ };
+ const awasi=()=>{clearTimeout(jaga);jaga=setTimeout(selesai,8000)};
+ v.muted=bisu;v.currentTime=0;
+ v.onplaying=()=>v.classList.add('tampil');
+ v.ontimeupdate=awasi;v.onended=selesai;v.onerror=selesai;awasi();
+ v.play().catch(()=>{v.muted=true;v.play().catch(selesai)});
+}
+$('kiri').onclick=()=>pindah(-1);
+$('kanan').onclick=()=>pindah(1);
+$('suara').onclick=()=>{bisu=!bisu;[...maju,...mundur].forEach(v=>v.muted=bisu);$('suara').textContent=bisu?'🔇 Suara mati':'🔊 Suara aktif'};
+const zoom=$('zoom');
+function bukaZoom(){if(sibuk)return;const z=zoom.querySelector('img');z.src=$('gambar').src;z.alt=judul[hal];zoom.style.display='block';zoom.scrollLeft=(zoom.scrollWidth-zoom.clientWidth)/2}
+const tutup=()=>zoom.style.display='none';
+$('besar').onclick=bukaZoom;zoom.querySelector('button').onclick=tutup;
+const app=$('app');
+function label(){$('layar').textContent=app.classList.contains('penuh')?'✕ Keluar layar penuh':'⛶ Layar penuh'}
+$('layar').onclick=()=>{
+ const nyala=app.classList.toggle('penuh');label();
+ const d=document,e=d.documentElement;
+ if(nyala&&e.requestFullscreen)e.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{});
+ else if(!nyala&&d.fullscreenElement)d.exitFullscreen();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){app.classList.remove('penuh');label()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')tutup();
+ if(zoom.style.display==='block')return;
+ if(e.key==='ArrowRight')pindah(1);if(e.key==='ArrowLeft')pindah(-1);
+});
+let x=null;
+$('panggung').addEventListener('pointerdown',e=>x=e.clientX);
+$('panggung').addEventListener('pointerup',e=>{if(x===null)return;const d=e.clientX-x;x=null;if(Math.abs(d)>50)pindah(d<0?1:-1);else if(Math.abs(d)<8)bukaZoom()});
+info();siapkan();
+</script>
+</body>
+</html>
